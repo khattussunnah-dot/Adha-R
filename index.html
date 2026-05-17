@@ -1,0 +1,85 @@
+<script>
+    const formEl = document.getElementById('calligraphyForm');
+    const modalEl = document.getElementById('popupModal');
+    const dynamicPriceEl = document.getElementById('dynamicPrice');
+    const radioButtons = document.querySelectorAll('input[name="courseType"]');
+    
+    // ডাইনামিক ফি পরিবর্তন
+    radioButtons.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            dynamicPriceEl.textContent = e.target.getAttribute('data-price');
+        });
+    });
+
+    // ১-ক্লিক কপি
+    function copyNumber() {
+        const numText = document.getElementById('payNum').innerText;
+        navigator.clipboard.writeText(numText);
+        alert("নাম্বারটি সফলভাবে কপি করা হয়েছে: " + numText);
+    }
+
+    formEl.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // অ্যানিমেটেড পপআপ অন হবে
+        modalEl.style.display = 'flex';
+
+        const name = document.getElementById('username').value;
+        const email = document.getElementById('useremail').value;
+        const course = document.querySelector('input[name="courseType"]:checked').value;
+        const price = dynamicPriceEl.textContent;
+        const profession = document.getElementById('job').value;
+        const gender = document.getElementById('gender').value;
+        const device = document.getElementById('device').value;
+        const method = document.getElementById('gateway').value;
+        const lastDigits = document.getElementById('digits').value;
+
+        // হোয়াটসঅ্যাপ মেসেজ ফরম্যাট
+        const textMessage = *Advanced Digital Calligraphy - Registration* 🖋️\n\n +
+                            👤 *নাম:* ${name}\n +
+                            📧 *ইমেল:* ${email}\n +
+                            📚 *কোর্স:* ${course}\n +
+                            💰 *ফি:* ${price} ৳\n +
+                            💼 *পেশা:* ${profession}\n +
+                            🚻 *জেন্ডার:* ${gender}\n +
+                            📱 *ডিভাইস:* ${device}\n +
+                            💳 *পেমেন্ট:* ${method}\n +
+                            🔢 *লাস্ট ৪ ডিজিট:* ${lastDigits}\n\n +
+                            _তথ্য যাচাই করে এডমিন প্যানেল থেকে দ্রুত যোগাযোগ করা হবে।_;
+
+        const targetNumber = "8801991655305"; 
+        const redirectUrl = https://api.whatsapp.com/send?phone=${targetNumber}&text=${encodeURIComponent(textMessage)};
+
+        // গুগল শিটে ডাটা পাঠানো শুরু হবে
+        sendDataToGoogleSheet(name, email, course, profession, gender, device, method, lastDigits);
+
+        // ১ সেকেন্ডের মধ্যে সরাসরি অটো-রিডাইরেক্ট 
+        setTimeout(function() {
+            window.location.href = redirectUrl;
+        }, 1000); 
+    });
+
+    // গুগল শিট কানেকশন ফাংশন
+    function sendDataToGoogleSheet(name, email, course, profession, gender, device, method, lastDigits) {
+        const scriptURL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE'; // আপনার স্ক্রিপ্ট ইউআরএল এখানে বসাবেন।[span_0](start_span)[span_0](end_span)
+        
+        if(scriptURL !== 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+            const formData = new FormData();
+            formData.append('Name', name);
+            formData.append('Email', email);
+            formData.append('Course', course);
+            formData.append('Profession', profession);
+            formData.append('Gender', gender);
+            formData.append('Device', device);
+            formData.append('PaymentMethod', method);
+            formData.append('LastDigits', lastDigits);
+
+            fetch(scriptURL, { method: 'POST', body: formData})
+            .then(response => console.log('Data saved to Sheet!'))
+            .catch(error => console.error('Error!', error.message));
+        }
+    }
+</script>
+
+</body>
+</html>
